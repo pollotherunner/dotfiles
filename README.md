@@ -7,9 +7,10 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 ### Painel inferior
 - Só os apps (sem botão iniciar, sem tray)
 - Centralizado (`Fit content` — a largura acompanha os itens e continua no centro)
-- **Sempre flutuando** (modo "Windows go below": janelas passam por baixo, o painel nunca gruda na borda)
-- Translúcido com blur (modo `Translucent`)
-- Cantos arredondados discretos (raio 10) e fundo charcoal `#1e1e1e` a 82% de opacidade
+- **Auto-hide**: aparece quando o mouse encosta na borda inferior
+- **Sempre flutuando** (não gruda na borda)
+- Altura 50px, cantos discretos (raio 6) e gap de 4px nas laterais
+- Translúcido com blur e fundo charcoal `#1e1e1e` a 82% de opacidade
 
 ### Top bar
 - 100% da largura, colada no topo, 30px de altura
@@ -31,13 +32,27 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 - Variantes disponíveis: `Papirus` (base), `Papirus-Dark`, `Papirus-Light`
 - No Arch vem do pacote oficial `papirus-icon-theme` (extra)
 
+### Janelas
+- Decoração própria **Rice** (Aurorae): título charcoal, texto branco
+- Botões **`- □ ×`** à direita (estilo Windows)
+- **Sem outline** cinza
+
+### Cores
+- Color scheme **RiceMono**: monocromático, destaque/accent **branco**
+- Seleção branca com texto preto (contraste alto)
+- Cores semânticas (erro/sucesso/atenção) preservadas para não perder contraste
+
 ## Estrutura
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
 - `plasmoids/` — widgets custom: logo Arch, dots de desktops, título da janela
-- `scripts/install-theme.sh` — instala e ativa o tema
+- `aurorae/Rice/` — decoração de janelas (Aurorae)
+- `color-schemes/RiceMono.colors` — color scheme monocromático
+- `scripts/install-theme.sh` — instala e ativa o tema Plasma
 - `scripts/install-widgets.sh` — instala os widgets custom
 - `scripts/install-icons.sh` — instala e aplica o Papirus-Dark
+- `scripts/install-window-decoration.sh` — instala a decoração Rice
+- `scripts/install-colorscheme.sh` — instala/aplica o RiceMono
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
@@ -52,6 +67,8 @@ cd dotfiles
 ./scripts/install-theme.sh --restart
 ./scripts/install-widgets.sh --restart
 ./scripts/install-icons.sh --restart
+./scripts/install-window-decoration.sh
+./scripts/install-colorscheme.sh
 ./scripts/apply-panel.sh
 ```
 

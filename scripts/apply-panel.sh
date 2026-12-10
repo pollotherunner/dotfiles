@@ -107,11 +107,11 @@ if (missing.length) {
     }
 
     bottom.floating = true;
-    bottom.hiding = "windowsgobelow"; // sempre visível e sempre flutuando
+    bottom.hiding = "autohide"; // visível só quando o mouse encosta na borda
     bottom.opacity = "translucent";
     bottom.lengthMode = "fit";
     bottom.alignment = "center";
-    bottom.height = 46;
+    bottom.height = 50;
 
     print("LAYOUT top=" + top.id
         + " bottom=" + bottom.id

@@ -23,7 +23,7 @@ SVG_NS = "http://www.w3.org/2000/svg"
 # ----------------------- ajustes do rice -----------------------
 PANEL_COLOR = "#1e1e1e"   # charcoal (preto "menos escuro")
 PANEL_OPACITY = "0.82"    # transparência do fundo do painel
-PANEL_RADIUS = 10         # raio dos cantos do painel (px)
+PANEL_RADIUS = 6         # raio dos cantos do painel (px)
 TASK_RADIUS = 6           # raio dos itens da taskbar (px)
 # ---------------------------------------------------------------
 
@@ -46,7 +46,9 @@ def set_geom(el: ET.Element, **kw):
 
 
 def patch_panel(root: ET.Element) -> ET.Element:
-    """Redesenha o corpo 9-slice do painel (mantém sombras/máscaras do Breeze)."""
+    """Redesenha o corpo 9-slice do painel (base + variante floating)."""
+    NS = f"{{{SVG_NS}}}"
+
     style = find(root, "current-color-scheme")
     style.text = f"""
             .RicePanel {{
@@ -64,66 +66,115 @@ def patch_panel(root: ET.Element) -> ET.Element:
     """
 
     R = PANEL_RADIUS
-    y0, y1 = 10, 54  # área do corpo no canvas original do Breeze
-    body = {
-        "center": (R, y0 + R, 44 - 2 * R, (y1 - y0) - 2 * R),
-        "left": (0, y0 + R, R, (y1 - y0) - 2 * R),
-        "right": (44 - R, y0 + R, R, (y1 - y0) - 2 * R),
-        "top": (R, y0, 44 - 2 * R, R),
-        "bottom": (R, y1 - R, 44 - 2 * R, R),
-    }
-    for name, (x, y, w, h) in body.items():
-        g = find(root, name)
-        g.attrib.pop("transform", None)
-        for child in list(g):
-            g.remove(child)
-        rect = ET.SubElement(g, f"{{{SVG_NS}}}rect")
-        set_geom(rect, x=x, y=y, width=w, height=h)
-        rect.set("style", f"opacity:{PANEL_OPACITY};fill:currentColor")
-        rect.set("class", "RicePanel")
+    C = R * 0.42
+    SIZE = 44
 
-    # highlight sutil de 1px no topo
-    top = find(root, "top")
-    hl = ET.SubElement(top, f"{{{SVG_NS}}}path")
-    hl.set("style", "opacity:0.05;fill:currentColor")
-    hl.set("class", "RiceHighlight")
-    hl.set("fill", "currentColor")
-    hl.set("d", f"M {R},{y0} V {y0 + 1} H {44 - R} V {y0} Z")
+    # canvas maior para caber a variante floating
+    root.set("width", "210")
+    root.set("height", "130")
+    root.set("viewBox", "0 0 210 130")
 
-    corners = {
-        "topleft": f"M 0,{y0 + R} H {R} V {y0} C {R - 7},{y0} 0,{y0 + R - 7} 0,{y0 + R} Z",
-        "topright": f"M {44 - R},{y0} V {y0 + R} H 44 C 44,{y0 + R - 7} {44 - 7},{y0} {44 - R},{y0} Z",
-        "bottomleft": f"M {R},{y1} V {y1 - R} H 0 C 0,{y1 - R + 7} {R - 7},{y1} {R},{y1} Z",
-        "bottomright": f"M {44 - R},{y1} V {y1 - R} H 44 C 44,{y1 - R + 7} {44 - 7},{y1} {44 - R},{y1} Z",
-    }
-    for name, d in corners.items():
-        g = find(root, name)
-        g.attrib.pop("transform", None)
-        for child in list(g):
-            g.remove(child)
-        path = ET.SubElement(g, f"{{{SVG_NS}}}path")
-        path.set("d", d)
-        path.set("style", f"opacity:{PANEL_OPACITY};fill:currentColor")
-        path.set("class", "RicePanel")
+    def body_elements(prefix: str, x0: float, y0: float):
+        """Desenha um corpo 9-slice (ids com prefixo)."""
+        y1 = y0 + SIZE
+        groups = {}
+        for name in ("center", "left", "right", "top", "bottom",
+                     "topleft", "topright", "bottomleft", "bottomright"):
+            gid = f"{prefix}{name}"
+            g = None
+            for el in root.iter():
+                if el.get("id") == gid:
+                    g = el
+                    break
+            if g is None:
+                g = ET.SubElement(root, f"{NS}g", {"id": gid})
+            g.attrib.pop("transform", None)
+            for child in list(g):
+                g.remove(child)
+            groups[name] = g
 
-    # margens do 9-slice
+        def rect(name, x, y, w, h):
+            ET.SubElement(groups[name], f"{NS}rect", {
+                "x": str(x), "y": str(y), "width": str(w), "height": str(h),
+                "style": f"opacity:{PANEL_OPACITY};fill:currentColor",
+                "class": "RicePanel",
+            })
+
+        rect("center", x0 + R, y0 + R, SIZE - 2 * R, SIZE - 2 * R)
+        rect("left", x0, y0 + R, R, SIZE - 2 * R)
+        rect("right", x0 + SIZE - R, y0 + R, R, SIZE - 2 * R)
+        rect("top", x0 + R, y0, SIZE - 2 * R, R)
+        rect("bottom", x0 + R, y0 + SIZE - R, SIZE - 2 * R, R)
+
+        def path(name, d):
+            ET.SubElement(groups[name], f"{NS}path", {
+                "d": d,
+                "style": f"opacity:{PANEL_OPACITY};fill:currentColor",
+                "class": "RicePanel",
+            })
+
+        path("topleft",
+             f"M {x0},{y0 + R} H {x0 + R} V {y0} "
+             f"C {x0 + R - C},{y0} {x0},{y0 + R - C} {x0},{y0 + R} Z")
+        path("topright",
+             f"M {x0 + SIZE - R},{y0} V {y0 + R} H {x0 + SIZE} "
+             f"C {x0 + SIZE},{y0 + R - C} {x0 + SIZE - C},{y0} {x0 + SIZE - R},{y0} Z")
+        path("bottomleft",
+             f"M {x0 + R},{y1} V {y1 - R} H {x0} "
+             f"C {x0},{y1 - R + C} {x0 + R - C},{y1} {x0 + R},{y1} Z")
+        path("bottomright",
+             f"M {x0 + SIZE - R},{y1} V {y1 - R} H {x0 + SIZE} "
+             f"C {x0 + SIZE},{y1 - R + C} {x0 + SIZE - C},{y1} {x0 + SIZE - R},{y1} Z")
+
+        # highlight sutil de 1px no topo
+        ET.SubElement(groups["top"], f"{NS}path", {
+            "style": "opacity:0.05;fill:currentColor",
+            "class": "RiceHighlight",
+            "fill": "currentColor",
+            "d": f"M {x0 + R},{y0} V {y0 + 1} H {x0 + SIZE - R} V {y0} Z",
+        })
+
+    # corpo usado quando o painel está anexado (top bar) / base
+    body_elements("", 0, 10)
+    # corpo usado quando o painel está floating (bottom)
+    body_elements("floating-", 160, 66)
+
+    # margens do 9-slice base
     hints = {
         "hint-left-margin": dict(x=0, y=30, width=R, height=4),
-        "hint-right-margin": dict(x=44 - R, y=30, width=R, height=4),
-        "hint-top-margin": dict(x=20, y=y0, width=4, height=R),
-        "hint-bottom-margin": dict(x=20, y=y1 - R, width=4, height=R),
+        "hint-right-margin": dict(x=SIZE - R, y=30, width=R, height=4),
+        "hint-top-margin": dict(x=20, y=10, width=4, height=R),
+        "hint-bottom-margin": dict(x=20, y=54 - R, width=4, height=R),
     }
     for hid, geom in hints.items():
         set_geom(find(root, hid), **geom)
 
-    # máscaras (mesma geometria do corpo, deslocadas +113 como no Breeze)
+    # margens da variante floating = gap de 4px até a borda da tela
+    fhints = {
+        "floating-hint-left-margin": dict(x=160, y=116, width=4, height=4),
+        "floating-hint-right-margin": dict(x=200, y=116, width=4, height=4),
+        "floating-hint-top-margin": dict(x=180, y=116, width=4, height=4),
+        "floating-hint-bottom-margin": dict(x=180, y=120, width=4, height=4),
+    }
+    for hid, geom in fhints.items():
+        g = None
+        for el in root.iter():
+            if el.get("id") == hid:
+                g = el
+                break
+        if g is None:
+            g = ET.SubElement(root, f"{NS}rect", {"id": hid})
+        set_geom(g, **geom)
+        g.set("style", "fill:#ff00ff")
+
+    # máscaras do corpo base (a variante floating usa o alpha do próprio fundo)
     ox = 113
     masks = {
-        "mask-center": dict(x=ox + R, y=y0 + R, width=44 - 2 * R, height=44 - 2 * R),
-        "mask-left": dict(x=ox, y=y0 + R, width=R, height=44 - 2 * R),
-        "mask-right": dict(x=ox + 44 - R, y=y0 + R, width=R, height=44 - 2 * R),
-        "mask-top": dict(x=ox + R, y=y0, width=44 - 2 * R, height=R),
-        "mask-bottom": dict(x=ox + R, y=y1 - R, width=44 - 2 * R, height=R),
+        "mask-center": dict(x=ox + R, y=10 + R, width=SIZE - 2 * R, height=SIZE - 2 * R),
+        "mask-left": dict(x=ox, y=10 + R, width=R, height=SIZE - 2 * R),
+        "mask-right": dict(x=ox + SIZE - R, y=10 + R, width=R, height=SIZE - 2 * R),
+        "mask-top": dict(x=ox + R, y=10, width=SIZE - 2 * R, height=R),
+        "mask-bottom": dict(x=ox + R, y=54 - R, width=SIZE - 2 * R, height=R),
     }
     for mid, geom in masks.items():
         el = find(root, mid)
@@ -134,10 +185,10 @@ def patch_panel(root: ET.Element) -> ET.Element:
         el.set("style", "fill:#000000")
 
     for name, d in {
-        "mask-topleft": f"M {ox},{y0 + R} H {ox + R} V {y0} C {ox + R - 7},{y0} {ox},{y0 + R - 7} {ox},{y0 + R} Z",
-        "mask-topright": f"M {ox + 44 - R},{y0} V {y0 + R} H {ox + 44} C {ox + 44},{y0 + R - 7} {ox + 44 - 7},{y0} {ox + 44 - R},{y0} Z",
-        "mask-bottomleft": f"M {ox + R},{y1} V {y1 - R} H {ox} C {ox},{y1 - R + 7} {ox + R - 7},{y1} {ox + R},{y1} Z",
-        "mask-bottomright": f"M {ox + 44 - R},{y1} V {y1 - R} H {ox + 44} C {ox + 44},{y1 - R + 7} {ox + 44 - 7},{y1} {ox + 44 - R},{y1} Z",
+        "mask-topleft": f"M {ox},{10 + R} H {ox + R} V 10 C {ox + R - C},10 {ox},{10 + R - C} {ox},{10 + R} Z",
+        "mask-topright": f"M {ox + SIZE - R},10 V {10 + R} H {ox + SIZE} C {ox + SIZE},{10 + R - C} {ox + SIZE - C},10 {ox + SIZE - R},10 Z",
+        "mask-bottomleft": f"M {ox + R},54 V {54 - R} H {ox} C {ox},{54 - R + C} {ox + R - C},54 {ox + R},54 Z",
+        "mask-bottomright": f"M {ox + SIZE - R},54 V {54 - R} H {ox + SIZE} C {ox + SIZE},{54 - R + C} {ox + SIZE - C},54 {ox + SIZE - R},54 Z",
     }.items():
         el = find(root, name)
         if "transform" in el.attrib:

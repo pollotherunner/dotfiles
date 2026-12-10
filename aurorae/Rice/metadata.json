@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Aurorae",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "pollo"
+            }
+        ],
+        "Category": "Plasma Window Decorations",
+        "ServiceTypes": [
+            "KWin/Aurorae"
+        ],
+        "EnabledByDefault": true,
+        "Name": "Rice",
+        "Description": "Flat charcoal window decoration with Windows-style buttons",
+        "Id": "Rice",
+        "Version": "1.0",
+        "License": "GPLv3",
+        "X-KPackage-Dependencies": []
+    }
+}
