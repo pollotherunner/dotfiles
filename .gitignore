@@ -1,0 +1,13 @@
+# Backups e temporários
+*.bak
+*.backup
+*.orig
+*~
+
+# Lixo de sistema
+.DS_Store
+Thumbs.db
+
+# Segredos (nunca subir)
+*.key
+*.pem
