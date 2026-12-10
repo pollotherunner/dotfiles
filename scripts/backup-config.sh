@@ -3,7 +3,8 @@
 # Uso: ./scripts/backup-config.sh [pasta-destino]
 set -euo pipefail
 
-DEST="${1:-$HOME/Dev/rice/backups}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEST="${1:-$REPO_ROOT/backups}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="$DEST/kde-baseline-$STAMP.tar.gz"
 
