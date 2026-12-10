@@ -9,7 +9,7 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 - Centralizado (`Fit content` — a largura acompanha os itens e continua no centro)
 - **Auto-hide**: aparece quando o mouse encosta na borda inferior
 - **Sempre flutuando** (não gruda na borda)
-- Altura 50px, cantos discretos (raio **3px**) e gap de 4px nas laterais
+- Altura 50px, cantos discretos (raio **5px**) e gap de 4px nas laterais
 - Translúcido com blur e fundo charcoal `#1e1e1e` a 82% de opacidade
 
 ### Top bar
@@ -30,7 +30,7 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 - No Arch: pacote `papirus-icon-theme` (extra); o script baixa do GitHub se faltar
 
 ### Janelas
-- Decoração **Klassy** (nativa, KDecoration): botões **`- □ ×`** Fluent à direita, título branco, raio **3px** e sem outline
+- Decoração **Klassy** (nativa, KDecoration): botões **`- □ ×`** Fluent à direita, título branco, raio **5px** e sem outline
 - Hover dos botões sutil (sem quadrados permanentes)
 - Fallback no repo: tema Aurorae **Rice** (se o Klassy não estiver instalado)
 - No Arch, Klassy vem do AUR: `yay -S klassy`
