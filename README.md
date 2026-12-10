@@ -26,12 +26,18 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 Tudo isso vem de um Plasma Style próprio e leve: **Rice Charcoal**, gerado a partir
 do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 
+### Ícones
+- **Kora** (variante principal, pastas azuis) — instalado em `~/.local/share/icons/Kora`
+- Aplicado no KDE e no GTK 3/4
+- Alternativas do mesmo autor: `kora-pgrey` (pastas cinzas)
+
 ## Estrutura
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
 - `plasmoids/` — widgets custom: logo Arch, dots de desktops, título da janela
 - `scripts/install-theme.sh` — instala e ativa o tema
 - `scripts/install-widgets.sh` — instala os widgets custom
+- `scripts/install-icons.sh` — instala e aplica o icon theme Kora
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
@@ -45,6 +51,7 @@ git clone https://github.com/pollotherunner/dotfiles.git
 cd dotfiles
 ./scripts/install-theme.sh --restart
 ./scripts/install-widgets.sh --restart
+./scripts/install-icons.sh --restart
 ./scripts/apply-panel.sh
 ```
 
