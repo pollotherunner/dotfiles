@@ -61,7 +61,7 @@ MatchTitleBarToApplicationColor=false
 RoundAllCornersWhenNoBorders=true
 UnderlineTitle=false
 UseTitleBarColorForAllBorders=true
-WindowCornerRadius=6
+WindowCornerRadius=3
 
 [WindowOutlineStyle]
 LockWindowOutlineStyleActiveInactive=false

@@ -23,7 +23,7 @@ SVG_NS = "http://www.w3.org/2000/svg"
 # ----------------------- ajustes do rice -----------------------
 PANEL_COLOR = "#1e1e1e"   # charcoal (preto "menos escuro")
 PANEL_OPACITY = "0.82"    # transparência do fundo do painel
-PANEL_RADIUS = 6         # raio dos cantos do painel (px)
+PANEL_RADIUS = 3         # raio dos cantos do painel (px)
 TASK_RADIUS = 6           # raio dos itens da taskbar (px)
 # ---------------------------------------------------------------
 
