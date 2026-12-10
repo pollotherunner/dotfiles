@@ -4,6 +4,9 @@
 *.orig
 *~
 
+# Backups locais (contêm config da máquina, não versionar)
+backups/
+
 # Lixo de sistema
 .DS_Store
 Thumbs.db
