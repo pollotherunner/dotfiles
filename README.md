@@ -13,15 +13,15 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 
 ### Top bar
 - 100% da largura, colada no topo, 30px de altura
+- Logo Arch branco na ponta esquerda + bolinhas dos desktops virtuais
+- **Título da janela em foco centralizado** (widget custom)
 - Bandeja do sistema, relógio e botão de lock/logout à direita
-- Menu global (appmenu) no centro (aparece quando o app ativo exporta menu)
 - Sem botão iniciar
 
 ### Taskbar (Icons-only Task Manager)
-- Item ativo/hover com fundo neutro translúcido e cantos levemente arredondados (raio 6)
+- **Sem fundo de hover/active** — visual totalmente limpo
 - **Linha indicadora** embaixo dos apps abertos (mais forte no app ativo, âmbar em atenção)
 - Estados especiais: atenção (âmbar), minimizado e progresso
-- Normal sem fundo (visual clean)
 
 Tudo isso vem de um Plasma Style próprio e leve: **Rice Charcoal**, gerado a partir
 do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
@@ -29,7 +29,9 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 ## Estrutura
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
+- `plasmoids/` — widgets custom: logo Arch, dots de desktops, título da janela
 - `scripts/install-theme.sh` — instala e ativa o tema
+- `scripts/install-widgets.sh` — instala os widgets custom
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
@@ -42,6 +44,7 @@ Pré-requisitos: Plasma 6, `python3`, `kwriteconfig6`.
 git clone https://github.com/pollotherunner/dotfiles.git
 cd dotfiles
 ./scripts/install-theme.sh --restart
+./scripts/install-widgets.sh --restart
 ./scripts/apply-panel.sh
 ```
 

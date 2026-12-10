@@ -1,0 +1,19 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "pollo"
+      }
+    ],
+    "Category": "Windows and Tasks",
+    "Description": "Arch Linux logo for the top bar",
+    "Icon": "distributor-logo-archlinux",
+    "Id": "org.rice.archlogo",
+    "License": "GPL-2.0+",
+    "Name": "Rice Arch Logo",
+    "Version": "1.0",
+    "EnabledByDefault": true
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

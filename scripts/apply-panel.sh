@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Monta o layout do rice:
+#   - top bar full-width: logo Arch, bolinhas de desktops, título da janela
+#     centralizado, tray, relógio e lock/logout
 #   - painel inferior: só apps, centralizado, fit-content, sempre flutuando
-#   - top bar: 100% da largura, colada no topo, com tray/relógio/lock
 # Idempotente: se os painéis/widgets já existirem, só reconfigura.
-# Uso: ./scripts/apply-panel.sh [--restart]
+# Requer os widgets de scripts/install-widgets.sh.
 set -euo pipefail
 
 LAYOUT_JS=$(cat <<'JS'
@@ -25,6 +26,10 @@ function typesOf(p) {
     for (var i = 0; i < ws.length; i++) out.push(ws[i].type);
     return out;
 }
+function ensureTop(type) {
+    var ws = widgetsOfType(top, type);
+    return ws.length ? ws[0] : top.addWidget(type);
+}
 
 for (var i = 0; i < all.length; i++) {
     var p = all[i];
@@ -34,7 +39,16 @@ for (var i = 0; i < all.length; i++) {
         else if (!bottom) bottom = p;
     }
 }
-if (!bottom) {
+
+var needed = ["org.rice.archlogo", "org.rice.desktopdots", "org.rice.windowtitle"];
+var missing = [];
+for (var i = 0; i < needed.length; i++) {
+    if (knownWidgetTypes.indexOf(needed[i]) === -1) missing.push(needed[i]);
+}
+
+if (missing.length) {
+    print("ERRO: widgets ausentes: " + missing.join(", ") + " — rode scripts/install-widgets.sh --restart");
+} else if (!bottom) {
     print("ERRO: painel inferior nao encontrado");
 } else {
     if (!top) {
@@ -49,23 +63,16 @@ if (!bottom) {
     top.lengthMode = "fill";
     top.alignment = "center";
 
-    // dois spacers expansíveis centralizam o appmenu e empurram tray/relógio
-    var spacers = widgetsOfType(top, "org.kde.plasma.panelspacer");
-    for (var i = 0; i < spacers.length; i++) {
-        spacers[i].currentConfigGroup = ["General"];
-        spacers[i].writeConfig("expanding", true);
-    }
-    while (spacers.length < 2) {
-        var s = top.addWidget("org.kde.plasma.panelspacer");
-        s.currentConfigGroup = ["General"];
-        s.writeConfig("expanding", true);
-        spacers.push(s);
+    // remove appmenu/spacers da versão anterior do layout
+    var old = widgetsOfType(top, "org.kde.plasma.appmenu")
+        .concat(widgetsOfType(top, "org.kde.plasma.panelspacer"));
+    for (var i = 0; i < old.length; i++) {
+        old[i].remove();
     }
 
-    var menus = widgetsOfType(top, "org.kde.plasma.appmenu");
-    if (!menus.length) {
-        menus.push(top.addWidget("org.kde.plasma.appmenu"));
-    }
+    var logo = ensureTop("org.rice.archlogo");
+    var dots = ensureTop("org.rice.desktopdots");
+    var title = ensureTop("org.rice.windowtitle");
 
     var trays = widgetsOfType(top, "org.kde.plasma.systemtray");
     if (!trays.length) {
@@ -108,9 +115,9 @@ if (!bottom) {
 
     print("LAYOUT top=" + top.id
         + " bottom=" + bottom.id
-        + " s1=" + spacers[0].id
-        + " appmenu=" + menus[0].id
-        + " s2=" + spacers[1].id
+        + " logo=" + logo.id
+        + " dots=" + dots.id
+        + " title=" + title.id
         + " tray=" + trays[0].id
         + " clock=" + clocks[0].id
         + " lock=" + locks[0].id);
@@ -131,7 +138,7 @@ if [[ -z "${TOP_ID:-}" || -z "${BOTTOM_ID:-}" ]]; then
 fi
 
 # AppletOrder explícito (a ordem de inserção dos widgets movidos não é confiável)
-ORDER="$(val s1);$(val appmenu);$(val s2);$(val tray);$(val clock);$(val lock)"
+ORDER="$(val logo);$(val dots);$(val title);$(val tray);$(val clock);$(val lock)"
 
 systemctl --user stop plasma-plasmashell.service
 kwriteconfig6 --file "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" \

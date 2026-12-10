@@ -154,15 +154,15 @@ def build_tasks() -> ET.Element:
     # state, classe, opacidade do tile, opacidade da linha, cor da linha
     states = [
         ("normal", "RiceItemNormal", 0.0, 0.55, "#ffffff"),
-        ("hover", "RiceItemHover", 0.10, 0.65, "#ffffff"),
-        ("focus", "RiceItemFocus", 0.15, 0.90, "#ffffff"),
-        ("focus-hover", "RiceItemFocus", 0.18, 0.90, "#ffffff"),
-        ("attention", "RiceItemAttention", 0.28, 0.90, "#f5a623"),
-        ("attention-hover", "RiceItemAttention", 0.32, 0.90, "#f5a623"),
-        ("minimized", "RiceItemMinimized", 0.04, 0.35, "#ffffff"),
-        ("progress", "RiceItemProgress", 0.25, 0.80, "#3daee9"),
+        ("hover", "RiceItemHover", 0.0, 0.65, "#ffffff"),
+        ("focus", "RiceItemFocus", 0.0, 0.90, "#ffffff"),
+        ("focus-hover", "RiceItemFocus", 0.0, 0.90, "#ffffff"),
+        ("attention", "RiceItemAttention", 0.0, 0.90, "#f5a623"),
+        ("attention-hover", "RiceItemAttention", 0.0, 0.90, "#f5a623"),
+        ("minimized", "RiceItemMinimized", 0.0, 0.35, "#ffffff"),
+        ("progress", "RiceItemProgress", 0.0, 0.80, "#3daee9"),
         # launcher puro (sem janela aberta) não tem indicador
-        ("launcher-hover", "RiceItemHover", 0.08, None, None),
+        ("launcher-hover", "RiceItemHover", 0.0, None, None),
     ]
     width = len(states) * 50
     root = ET.Element(f"{NS}svg", {
