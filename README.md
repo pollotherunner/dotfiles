@@ -43,6 +43,10 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 - Seleção branca com texto preto (contraste alto)
 - Cores semânticas (erro/sucesso/atenção) preservadas para não perder contraste
 
+### Atalhos
+- **Super (Meta)** → **KRunner** (mesmo motor de busca do menu iniciar: apps, matemática, arquivos etc.)
+- Alt+F1 → Application Launcher antigo (sem widget no painel)
+
 ## Estrutura
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
@@ -55,6 +59,7 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 - `scripts/install-icons.sh` — instala e aplica o Papirus-Dark
 - `scripts/install-window-decoration.sh` — aplica o Klassy (ou o fallback Rice)
 - `scripts/install-colorscheme.sh` — instala/aplica o RiceMono
+- `scripts/apply-shortcuts.sh` — Super → KRunner
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
@@ -71,6 +76,7 @@ cd dotfiles
 ./scripts/install-icons.sh --restart
 ./scripts/install-window-decoration.sh
 ./scripts/install-colorscheme.sh
+./scripts/apply-shortcuts.sh
 ./scripts/apply-panel.sh
 ```
 
