@@ -23,7 +23,8 @@ SVG_NS = "http://www.w3.org/2000/svg"
 # ----------------------- ajustes do rice -----------------------
 PANEL_COLOR = "#1e1e1e"   # charcoal (preto "menos escuro")
 PANEL_OPACITY = "0.82"    # transparência do fundo do painel
-RADIUS = 12               # raio dos cantos do painel/taskbar (px)
+PANEL_RADIUS = 10         # raio dos cantos do painel (px)
+TASK_RADIUS = 6           # raio dos itens da taskbar (px)
 # ---------------------------------------------------------------
 
 
@@ -62,7 +63,7 @@ def patch_panel(root: ET.Element) -> ET.Element:
             }}
     """
 
-    R = RADIUS
+    R = PANEL_RADIUS
     y0, y1 = 10, 54  # área do corpo no canvas original do Breeze
     body = {
         "center": (R, y0 + R, 44 - 2 * R, (y1 - y0) - 2 * R),
@@ -148,25 +149,27 @@ def patch_panel(root: ET.Element) -> ET.Element:
 
 
 def build_tasks() -> ET.Element:
-    """tasks.svg: raio 12, estados neutros e padding de 4px."""
+    """tasks.svg: raio 6, estados neutros, padding 4px e linha de app aberto."""
     NS = f"{{{SVG_NS}}}"
+    # state, classe, opacidade do tile, opacidade da linha, cor da linha
     states = [
-        ("normal", "RiceItemNormal", 0.0),
-        ("hover", "RiceItemHover", 0.10),
-        ("focus", "RiceItemFocus", 0.15),
-        ("focus-hover", "RiceItemFocus", 0.18),
-        ("attention", "RiceItemAttention", 0.28),
-        ("attention-hover", "RiceItemAttention", 0.32),
-        ("minimized", "RiceItemMinimized", 0.04),
-        ("progress", "RiceItemProgress", 0.25),
-        ("launcher-hover", "RiceItemHover", 0.08),
+        ("normal", "RiceItemNormal", 0.0, 0.55, "#ffffff"),
+        ("hover", "RiceItemHover", 0.10, 0.65, "#ffffff"),
+        ("focus", "RiceItemFocus", 0.15, 0.90, "#ffffff"),
+        ("focus-hover", "RiceItemFocus", 0.18, 0.90, "#ffffff"),
+        ("attention", "RiceItemAttention", 0.28, 0.90, "#f5a623"),
+        ("attention-hover", "RiceItemAttention", 0.32, 0.90, "#f5a623"),
+        ("minimized", "RiceItemMinimized", 0.04, 0.35, "#ffffff"),
+        ("progress", "RiceItemProgress", 0.25, 0.80, "#3daee9"),
+        # launcher puro (sem janela aberta) não tem indicador
+        ("launcher-hover", "RiceItemHover", 0.08, None, None),
     ]
     width = len(states) * 50
     root = ET.Element(f"{NS}svg", {
         "id": "rice-tasks",
         "width": str(width),
-        "height": "64",
-        "viewBox": f"0 0 {width} 64",
+        "height": "112",
+        "viewBox": f"0 0 {width} 112",
         "version": "1.1",
     })
     style = ET.SubElement(root, f"{NS}style", {"type": "text/css", "id": "current-color-scheme"})
@@ -179,9 +182,9 @@ def build_tasks() -> ET.Element:
         .RiceItemMinimized { color:#ffffff; }
     """
 
-    R = RADIUS
+    R = TASK_RADIUS
     size = 44
-    for i, (state, cls, opacity) in enumerate(states):
+    for i, (state, cls, opacity, line_opacity, line_color) in enumerate(states):
         cx, cy = i * 50, 0
         base = {
             "center": (cx + R, cy + R, size - 2 * R, size - 2 * R),
@@ -198,10 +201,10 @@ def build_tasks() -> ET.Element:
             })
 
         corners = {
-            "topleft": f"M {cx},{cy + R} H {cx + R} V {cy} C {cx + R - 7},{cy} {cx},{cy + R - 7} {cx},{cy + R} Z",
-            "topright": f"M {cx + size - R},{cy} V {cy + R} H {cx + size} C {cx + size},{cy + R - 7} {cx + size - 7},{cy} {cx + size - R},{cy} Z",
-            "bottomleft": f"M {cx + R},{cy + size} V {cy + size - R} H {cx} C {cx},{cy + size - R + 7} {cx + R - 7},{cy + size} {cx + R},{cy + size} Z",
-            "bottomright": f"M {cx + size - R},{cy + size} V {cy + size - R} H {cx + size} C {cx + size},{cy + size - R + 7} {cx + size - 7},{cy + size} {cx + size - R},{cy + size} Z",
+            "topleft": f"M {cx},{cy + R} H {cx + R} V {cy} C {cx + R - 4},{cy} {cx},{cy + R - 4} {cx},{cy + R} Z",
+            "topright": f"M {cx + size - R},{cy} V {cy + R} H {cx + size} C {cx + size},{cy + R - 4} {cx + size - 4},{cy} {cx + size - R},{cy} Z",
+            "bottomleft": f"M {cx + R},{cy + size} V {cy + size - R} H {cx} C {cx},{cy + size - R + 4} {cx + R - 4},{cy + size} {cx + R},{cy + size} Z",
+            "bottomright": f"M {cx + size - R},{cy + size} V {cy + size - R} H {cx + size} C {cx + size},{cy + size - R + 4} {cx + size - 4},{cy + size} {cx + size - R},{cy + size} Z",
         }
         for name, d in corners.items():
             g = ET.SubElement(root, f"{NS}g", {"id": f"{state}-{name}"})
@@ -215,6 +218,24 @@ def build_tasks() -> ET.Element:
                 "id": f"{state}-hint-{side}-margin",
                 "x": str(cx + j * 6), "y": "52", "width": "4", "height": "4",
                 "style": "fill:#ff00ff",
+            })
+
+        # overlay: linha indicadora de app aberto (esticada no item)
+        if line_opacity is not None:
+            g = ET.SubElement(root, f"{NS}g", {"id": f"{state}-overlay"})
+            ET.SubElement(g, f"{NS}rect", {
+                "x": str(cx), "y": "60", "width": str(size), "height": str(size),
+                "fill": "#ffffff", "fill-opacity": "0.001",
+            })
+            ET.SubElement(g, f"{NS}rect", {
+                "x": str(cx + 12), "y": "100", "width": "20", "height": "3.5",
+                "rx": "1.75", "fill": line_color,
+                "fill-opacity": str(line_opacity),
+            })
+            ET.SubElement(root, f"{NS}rect", {
+                "id": f"{state}-hint-overlay-stretch",
+                "x": str(cx + 22), "y": "106", "width": "4", "height": "4",
+                "style": "fill:#00ff00",
             })
 
     return root

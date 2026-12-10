@@ -4,15 +4,22 @@ Rice do **KDE Plasma 6** (Arch Linux, Wayland) — tema, layout, widgets e confi
 
 ## O que já tem
 
-### Painel
+### Painel inferior
+- Só os apps (sem botão iniciar, sem tray)
 - Centralizado (`Fit content` — a largura acompanha os itens e continua no centro)
-- Floating
-- Sempre visível
+- **Sempre flutuando** (modo "Windows go below": janelas passam por baixo, o painel nunca gruda na borda)
 - Translúcido com blur (modo `Translucent`)
-- Cantos arredondados (raio 12) e fundo charcoal `#1e1e1e` a 82% de opacidade
+- Cantos arredondados discretos (raio 10) e fundo charcoal `#1e1e1e` a 82% de opacidade
+
+### Top bar
+- 100% da largura, colada no topo, 30px de altura
+- Bandeja do sistema, relógio e botão de lock/logout à direita
+- Menu global (appmenu) no centro (aparece quando o app ativo exporta menu)
+- Sem botão iniciar
 
 ### Taskbar (Icons-only Task Manager)
-- Hover e item ativo com fundo neutro translúcido e cantos arredondados (raio 12)
+- Item ativo/hover com fundo neutro translúcido e cantos levemente arredondados (raio 6)
+- **Linha indicadora** embaixo dos apps abertos (mais forte no app ativo, âmbar em atenção)
 - Estados especiais: atenção (âmbar), minimizado e progresso
 - Normal sem fundo (visual clean)
 
@@ -23,7 +30,7 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
 - `scripts/install-theme.sh` — instala e ativa o tema
-- `scripts/apply-panel.sh` — aplica a configuração do painel (detecta o ID do painel)
+- `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
 
