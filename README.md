@@ -27,9 +27,9 @@ Tudo isso vem de um Plasma Style próprio e leve: **Rice Charcoal**, gerado a pa
 do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 
 ### Ícones
-- **Kora** (variante principal, pastas azuis) — instalado em `~/.local/share/icons/Kora`
-- Aplicado no KDE e no GTK 3/4
-- Alternativas do mesmo autor: `kora-pgrey` (pastas cinzas)
+- **Papirus-Dark** (variante dark do Papirus) — aplicado no KDE e no GTK 3/4
+- Variantes disponíveis: `Papirus` (base), `Papirus-Dark`, `Papirus-Light`
+- No Arch vem do pacote oficial `papirus-icon-theme` (extra)
 
 ## Estrutura
 
@@ -37,7 +37,7 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 - `plasmoids/` — widgets custom: logo Arch, dots de desktops, título da janela
 - `scripts/install-theme.sh` — instala e ativa o tema
 - `scripts/install-widgets.sh` — instala os widgets custom
-- `scripts/install-icons.sh` — instala e aplica o icon theme Kora
+- `scripts/install-icons.sh` — instala e aplica o Papirus-Dark
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
 - `scripts/restore-config.sh` — restaura um backup
