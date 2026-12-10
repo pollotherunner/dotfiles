@@ -33,9 +33,10 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 - No Arch vem do pacote oficial `papirus-icon-theme` (extra)
 
 ### Janelas
-- Decoração própria **Rice** (Aurorae): título charcoal, texto branco
-- Botões **`- □ ×`** à direita (estilo Windows)
-- **Sem outline** cinza
+- Decoração **Klassy** (nativa, KDecoration): botões **`- □ ×`** Fluent à direita, títulos brancos, raio 6 e sem outline
+- Hover dos botões sutil (sem quadrados permanentes)
+- Fallback incluído no repo: tema Aurorae **Rice** (caso o Klassy não esteja instalado)
+- No Arch, instale o Klassy via AUR: `yay -S klassy`
 
 ### Cores
 - Color scheme **RiceMono**: monocromático, destaque/accent **branco**
@@ -46,12 +47,13 @@ do tema Breeze do sistema (sombras/máscaras herdadas) com nossos SVGs por cima.
 
 - `theme/build-theme.py` — gera o tema `rice-charcoal` em `~/.local/share/plasma/desktoptheme/`
 - `plasmoids/` — widgets custom: logo Arch, dots de desktops, título da janela
-- `aurorae/Rice/` — decoração de janelas (Aurorae)
+- `aurorae/Rice/` — fallback de decoração de janelas (Aurorae)
+- `klassy/klassyrc` — config da decoração Klassy (botões Fluent, raio 6, sem outline)
 - `color-schemes/RiceMono.colors` — color scheme monocromático
 - `scripts/install-theme.sh` — instala e ativa o tema Plasma
 - `scripts/install-widgets.sh` — instala os widgets custom
 - `scripts/install-icons.sh` — instala e aplica o Papirus-Dark
-- `scripts/install-window-decoration.sh` — instala a decoração Rice
+- `scripts/install-window-decoration.sh` — aplica o Klassy (ou o fallback Rice)
 - `scripts/install-colorscheme.sh` — instala/aplica o RiceMono
 - `scripts/apply-panel.sh` — monta o layout: painel inferior só apps + top bar full-width (detecta/cria os painéis via scripting do Plasma)
 - `scripts/backup-config.sh` — backup do estado atual do KDE
