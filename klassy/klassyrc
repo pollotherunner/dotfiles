@@ -1,4 +1,8 @@
 [ButtonBehaviour]
+VaryColorIconActive=MostOpaqueHover
+VaryColorIconInactive=MostOpaqueHover
+VaryColorCloseIconActive=MostOpaqueHover
+VaryColorCloseIconInactive=MostOpaqueHover
 ShowOutlineNormallyActive=false
 ShowOutlineNormallyInactive=false
 ShowCloseOutlineNormallyActive=false
@@ -29,10 +33,6 @@ ButtonIconOpacityActive=70
 ButtonIconOpacityInactive=50
 CloseButtonIconColorActive=WhiteWhenHoverPress
 CloseButtonIconColorInactive=WhiteWhenHoverPress
-VaryColorIconActive=MostOpaqueHover
-VaryColorIconInactive=MostOpaqueHover
-VaryColorCloseIconActive=MostOpaqueHover
-VaryColorCloseIconInactive=MostOpaqueHover
 
 [ButtonSizing]
 ButtonCornerRadius=SameAsWindow
